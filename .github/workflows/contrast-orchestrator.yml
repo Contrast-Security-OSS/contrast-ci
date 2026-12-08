@@ -91,6 +91,18 @@ on:
         description: 'The AWS region for Bedrock LLM'
         type: string
         default: ''
+      llm_gateway_url:
+        description: 'HTTPS URL of a customer LLM gateway in front of Bedrock. Falls back to vars.CONTRAST_CI_LLM_GATEWAY_URL'
+        type: string
+        default: ''
+      llm_auth:
+        description: 'JSON token exchange settings for the LLM gateway (token_url, audience, params). Falls back to vars.CONTRAST_CI_LLM_AUTH'
+        type: string
+        default: ''
+      llm_ca_bundle:
+        description: 'Path on the runner to a CA bundle for the LLM gateway and token endpoint. Falls back to vars.CONTRAST_CI_LLM_CA_BUNDLE'
+        type: string
+        default: ''
 
       # --- Runner ---
       github_runner:
@@ -145,6 +157,9 @@ on:
         required: false
       AWS_SESSION_TOKEN:
         description: The AWS session token
+        required: false
+      CONTRAST_CI_LLM_CLIENT_SECRET:
+        description: Client secret for the LLM gateway token exchange
         required: false
 
 permissions:
@@ -573,6 +588,9 @@ jobs:
           use_contrast_llm:           ${{ inputs.use_contrast_llm }}
           max_open_prs:               ${{ inputs.max_open_prs }}
           agent_model:                ${{ inputs.agent_model }}
+          llm_gateway_url:            ${{ inputs.llm_gateway_url || vars.CONTRAST_CI_LLM_GATEWAY_URL }}
+          llm_auth:                   ${{ inputs.llm_auth || vars.CONTRAST_CI_LLM_AUTH }}
+          llm_ca_bundle:              ${{ inputs.llm_ca_bundle || vars.CONTRAST_CI_LLM_CA_BUNDLE }}
           azure_api_base:             ${{ inputs.azure_api_base }}
           azure_api_version:          ${{ inputs.azure_api_version }}
           enable_full_telemetry:      ${{ inputs.enable_full_telemetry }}
@@ -585,3 +603,4 @@ jobs:
           anthropic_api_key:          ${{ secrets.ANTHROPIC_API_KEY }}
           azure_api_key:              ${{ secrets.AZURE_API_KEY }}
           aws_bearer_token_bedrock:   ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
+          llm_client_secret:          ${{ secrets.CONTRAST_CI_LLM_CLIENT_SECRET }}
